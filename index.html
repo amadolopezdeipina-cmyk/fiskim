@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plano inklinatua: Lana eta Energia</title>
+<style>
+  :root{
+    --bg1:#0b132b; --panel:#ffffff10; --line:#ffffff22;
+    --text:#eef4ff; --muted:#b8c3d9; --ok:#35d07f; --warn:#ffcb57; --bad:#ff6b6b;
+    --accent:#5bc0eb; --accent2:#9b5de5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--text);
+    background: radial-gradient(circle at top left, #243b6b 0%, var(--bg1) 35%, #09111f 100%);}
+  .wrap{max-width:1500px; margin:0 auto; padding:20px;}
+  .hero{border:1px solid var(--line); background:linear-gradient(135deg, #ffffff14, #ffffff08);
+    border-radius:22px; padding:22px; box-shadow:0 18px 50px #00000033;}
+  h1,h2,h3{margin:0 0 10px} p{margin:0 0 10px; line-height:1.45}
+  .muted{color:var(--muted)}
+  .grid{display:grid; grid-template-columns:360px 1fr 360px; gap:18px; margin-top:18px;}
+  .card{border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:16px; backdrop-filter: blur(10px);}
+  .sectionTitle{font-size:18px; margin-bottom:10px;}
+  .tiny{font-size:13px; color:var(--muted)}
+  label{display:block; margin:10px 0 4px; font-weight:bold}
+  .row{display:grid; grid-template-columns: 1fr 90px; gap:10px; align-items:center}
+  input[type=range]{width:100%}
+  input[type=number]{width:100%; padding:8px 10px; border-radius:10px; border:1px solid #ffffff22; background:#09111fcc; color:var(--text);}
+  .btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  button{border:none; border-radius:12px; padding:10px 14px; cursor:pointer; font-weight:bold;
+    background:linear-gradient(135deg, var(--accent), var(--accent2)); color:white;}
+  button.secondary{background:#ffffff12; border:1px solid #ffffff22}
+  .challenge{padding:14px; border-radius:16px; background:linear-gradient(135deg,#5bc0eb22,#9b5de522); border:1px solid #ffffff22; margin-top:12px;}
+  .stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px}
+  .stat{background:#09111fb8; border:1px solid #ffffff18; border-radius:16px; padding:12px;}
+  .big{font-size:28px; font-weight:bold; margin-top:4px;}
+  .good{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  canvas{width:100%; height:auto; background:linear-gradient(180deg, #10213f, #0b132b); border-radius:18px; border:1px solid #ffffff16}
+  .bars{display:grid; gap:10px; margin-top:12px}
+  .barWrap{background:#09111fbb; border:1px solid #ffffff14; border-radius:14px; padding:10px}
+  .barHead{display:flex; justify-content:space-between; gap:10px; font-size:14px}
+  .bar{height:12px; border-radius:999px; margin-top:7px; background:#ffffff12; overflow:hidden}
+  .fill{height:100%; border-radius:999px}
+  .formula{background:#09111fbb; border:1px solid #ffffff14; border-radius:14px; padding:12px; margin-top:12px;
+    font-family: "Courier New", monospace; font-size:14px; white-space:pre-wrap;}
+  ul{margin:8px 0 0 18px}
+  .feedback{margin-top:12px; padding:14px; border-radius:14px; border:1px solid #ffffff22; background:#ffffff0c;}
+  .pill{display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:bold; margin-right:8px; background:#ffffff12}
+  .foot{margin-top:16px; font-size:13px; color:var(--muted)}
+  @media (max-width:1180px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Plano inklinatua: lana eta energia</h1>
+    <p class="muted">
+      4. DBHko Fisika eta Kimikarako simulazio interaktiboa. Helburua da <b>lana</b>, <b>energia potentzial grabitatorioa</b>,
+      <b>energia zinetikoa</b>, <b>marruskaduraren lana</b> eta <b>energiaren kontserbazioa</b> egoera erreal batean ulertzea.
+    </p>
+    <div class="challenge">
+      <span class="pill">Erronka</span>
+      Objektua plano inklinatuaren goialdera iristeko edo ez erabakiko duen konfigurazioa bilatu. Aztertu zein den
+      <b>behar den gutxieneko hasierako abiadura</b> eta nola aldatzen den hori masa, angelua, altuera eta marruskadurarekin.
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="sectionTitle">1. Sarrerako aldagaiak</div>
+      <label>Masa (kg)</label>
+      <div class="row"><input id="m" type="range" min="0.5" max="20" step="0.1" value="4"><input id="mN" type="number" min="0.5" max="20" step="0.1" value="4"></div>
+      <label>Planoaren angelua (°)</label>
+      <div class="row"><input id="ang" type="range" min="10" max="60" step="1" value="28"><input id="angN" type="number" min="10" max="60" step="1" value="28"></div>
+      <label>Altuera bertikala (m)</label>
+      <div class="row"><input id="h" type="range" min="0.5" max="8" step="0.1" value="3.5"><input id="hN" type="number" min="0.5" max="8" step="0.1" value="3.5"></div>
+      <label>Hasierako abiadura (m/s)</label>
+      <div class="row"><input id="v0" type="range" min="0" max="20" step="0.1" value="6"><input id="v0N" type="number" min="0" max="20" step="0.1" value="6"></div>
+      <label>Marruskadura-koefizientea (μ)</label>
+      <div class="row"><input id="mu" type="range" min="0" max="0.8" step="0.01" value="0.15"><input id="muN" type="number" min="0" max="0.8" step="0.01" value="0.15"></div>
+      <label>Kanpoko indarra planoaren norabidean (N)</label>
+      <div class="row"><input id="F" type="range" min="-50" max="120" step="1" value="0"><input id="FN" type="number" min="-50" max="120" step="1" value="0"></div>
+
+      <div class="btns">
+        <button onclick="runCalc(true)">Kalkulatu eta animatu</button>
+        <button class="secondary" onclick="resetDefaults()">Balio lehenetsiak</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sectionTitle">2. Simulazioa eta interpretazioa</div>
+      <canvas id="scene" width="900" height="560"></canvas>
+      <div class="stats">
+        <div class="stat"><div class="tiny">Planoaren luzera</div><div class="big" id="Lout">0.00 m</div></div>
+        <div class="stat"><div class="tiny">Behar den gutxieneko hasierako abiadura</div><div class="big" id="vminOut">0.00 m/s</div></div>
+        <div class="stat"><div class="tiny">Uneko abiadura</div><div class="big" id="vfOut">0.00 m/s</div></div>
+        <div class="stat"><div class="tiny">Emaitza</div><div class="big" id="resultOut">—</div></div>
+      </div>
+      <div class="feedback" id="feedback">Hemen agertuko da interpretazio fisikoa.</div>
+      <div class="formula" id="formulaBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="sectionTitle">3. Energia eta lana</div>
+      <div class="bars">
+        <div class="barWrap"><div class="barHead"><span>Uneko energia zinetikoa</span><span id="Ek0Text">0 J</span></div><div class="bar"><div id="Ek0Bar" class="fill" style="width:0%; background:#5bc0eb"></div></div></div>
+        <div class="barWrap"><div class="barHead"><span>Uneko energia potentziala</span><span id="EpText">0 J</span></div><div class="bar"><div id="EpBar" class="fill" style="width:0%; background:#9b5de5"></div></div></div>
+        <div class="barWrap"><div class="barHead"><span>Kanpoko indarraren lana</span><span id="WFText">0 J</span></div><div class="bar"><div id="WFBar" class="fill" style="width:0%; background:#35d07f"></div></div></div>
+        <div class="barWrap"><div class="barHead"><span>Marruskaduraren lana</span><span id="WfrText">0 J</span></div><div class="bar"><div id="WfrBar" class="fill" style="width:0%; background:#ff6b6b"></div></div></div>
+        <div class="barWrap"><div class="barHead"><span>Energia mekanikoa</span><span id="EkfText">0 J</span></div><div class="bar"><div id="EkfBar" class="fill" style="width:0%; background:#ffcb57"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const g = 9.8;
+function syncPair(a,b){
+  const A = document.getElementById(a), B = document.getElementById(b);
+  const sync = (src,dst)=>{ dst.value = src.value; runCalc(false); };
+  A.addEventListener('input', ()=>sync(A,B));
+  B.addEventListener('input', ()=>sync(B,A));
+}
+syncPair("m","mN"); syncPair("ang","angN"); syncPair("h","hN");
+syncPair("v0","v0N"); syncPair("mu","muN"); syncPair("F","FN");
+
+let current = {};
+
+function val(id){ return parseFloat(document.getElementById(id).value); }
+function fmt(n,u="", d=2){ return `${n.toFixed(d)} ${u}`.trim(); }
+
+function computeAtProgress(p){
+  const c = current;
+  const sNow = c.s * p;
+  const hNow = c.h * p;
+  const WfNow = c.F * sNow;
+  const WfrNow = -c.mu * c.N * sNow;
+  const EpNow = c.m * g * hNow;
+  const EmNow = c.Ek0_initial + WfNow + WfrNow;
+  const EkNow = Math.max(0, EmNow - EpNow);
+  const vNow = Math.sqrt((2*EkNow)/c.m);
+  const EmechNow = EkNow + EpNow;
+  return {sNow, hNow, WfNow, WfrNow, EpNow, EkNow, vNow, EmechNow};
+}
+
+function updateDynamicPanels(p){
+  const d = computeAtProgress(p);
+  const maxV = Math.max(1, current.Ek0_initial, current.m*g*current.h, Math.abs(current.F*current.s), Math.abs(-current.mu*current.N*current.s), current.Ek0_initial + current.F*current.s - current.mu*current.N*current.s);
+  setBar("Ek0", d.EkNow, maxV);
+  setBar("Ep", d.EpNow, maxV);
+  setBar("WF", d.WfNow, maxV, true);
+  setBar("Wfr", d.WfrNow, maxV, true);
+  setBar("Ekf", d.EmechNow, maxV);
+  document.getElementById("vfOut").textContent = fmt(d.vNow,"m/s");
+
+  document.getElementById("formulaBox").textContent =
+`Une honetan:
+Ek = ${d.EkNow.toFixed(2)} J
+Ep = ${d.EpNow.toFixed(2)} J
+W(indarra) = ${d.WfNow.toFixed(2)} J
+W(marruskadura) = ${d.WfrNow.toFixed(2)} J
+Em = ${d.EmechNow.toFixed(2)} J
+
+Goialdera heltzeko behar den gutxieneko hasierako abiadura:
+v₀,min = ${current.vmin.toFixed(2)} m/s`;
+
+  if(p >= 0.999){
+    document.getElementById("resultOut").innerHTML = `<span class="${current.reachesTop ? "good" : "bad"}">${current.reachesTop ? "Goialdera iristen da" : "Ez da goialdera iristen"}</span>`;
+  } else {
+    document.getElementById("resultOut").innerHTML = `<span class="warn">Mugimenduan</span>`;
+  }
+}
+
+function runCalc(animateNow){
+  const m = val("m"), angDeg = val("ang"), h = val("h"), v0 = val("v0"), mu = val("mu"), F = val("F");
+  const th = angDeg * Math.PI / 180;
+  const s = h / Math.sin(th);
+  const N = m * g * Math.cos(th);
+  const Wf = F * s;
+  const Wfr = -mu * N * s;
+  const dEp = m * g * h;
+  const Ek0_initial = 0.5 * m * v0 * v0;
+  const EkfTop = Ek0_initial + Wf + Wfr - dEp;
+  const vTop = EkfTop > 0 ? Math.sqrt(2*EkfTop/m) : 0;
+  const Ek0min = Math.max(0, dEp - Wf - Wfr);
+  const vmin = Math.sqrt((2*Ek0min)/m);
+  const reachesTop = EkfTop >= 0;
+
+  current = {m, angDeg, th, h, v0, mu, F, s, N, Wf, Wfr, dEp, Ek0_initial, EkfTop, vTop, vmin, reachesTop};
+
+  document.getElementById("Lout").textContent = fmt(s,"m");
+  document.getElementById("vminOut").textContent = fmt(vmin,"m/s");
+  document.getElementById("feedback").innerHTML = buildFeedback();
+
+  if (animateNow) animateMotion();
+  else {
+    drawScene(0, false, 1);
+    updateDynamicPanels(0);
+  }
+}
+
+function setBar(prefix, value, maxV, signed=false){
+  const v = signed ? Math.abs(value) : value;
+  document.getElementById(prefix+"Text").textContent = fmt(value,"J");
+  document.getElementById(prefix+"Bar").style.width = `${Math.max(0, Math.min(100, (v/maxV)*100))}%`;
+}
+
+function buildFeedback(){
+  const c = current;
+  let lines = [];
+  if(c.reachesTop){
+    lines.push(`<b class="good">Ondorioa:</b> konfigurazio honekin objektuak goialdera heltzeko nahikoa energia dauka.`);
+    lines.push(`Goialdean amaierako abiadura <b>${c.vTop.toFixed(2)} m/s</b> izango litzateke.`);
+  } else {
+    lines.push(`<b class="bad">Ondorioa:</b> konfigurazio honekin objektuak ez du goialdera heltzeko nahikoa energia.`);
+    lines.push(`Gutxienez <b>${c.vmin.toFixed(2)} m/s</b>-ko hasierako abiadura beharko luke.`);
+  }
+  lines.push(`Animazioan zehar, energia eta lanaren balioak unez une aldatzen dira blokea planoan gora doan heinean.`);
+  return lines.join("<br>");
+}
+
+function drawArrow(ctx, x,y, dx,dy, color, label){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx,y+dy); ctx.stroke();
+  const ang = Math.atan2(dy,dx), h=10;
+  ctx.beginPath();
+  ctx.moveTo(x+dx, y+dy);
+  ctx.lineTo(x+dx-h*Math.cos(ang-Math.PI/6), y+dy-h*Math.sin(ang-Math.PI/6));
+  ctx.lineTo(x+dx-h*Math.cos(ang+Math.PI/6), y+dy-h*Math.sin(ang+Math.PI/6));
+  ctx.closePath(); ctx.fill();
+  ctx.font="16px Arial"; ctx.fillText(label, x+dx+6, y+dy+6);
+  ctx.restore();
+}
+
+function drawScene(progress=0, moving=false, velSign=1){
+  const c = document.getElementById("scene");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+
+  const sky = ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0, "#15356d"); sky.addColorStop(1, "#0b132b");
+  ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+
+  ctx.globalAlpha = 0.12;
+  for(let i=0;i<W;i+=40){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.strokeStyle="#ffffff"; ctx.stroke(); }
+  for(let j=0;j<H;j+=40){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.strokeStyle="#ffffff"; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+
+  const marginX = 80, baseY = 470, lenPx = 650;
+  const th = current.th || (28*Math.PI/180);
+  const risePx = Math.tan(th) * lenPx;
+  const start = {x: marginX, y: baseY};
+  const end   = {x: marginX+lenPx, y: baseY-risePx};
+
+  ctx.fillStyle = "#14233f"; ctx.fillRect(0, baseY, W, H-baseY);
+  ctx.lineWidth = 22; ctx.strokeStyle = "#dfe7fd";
+  ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.lineTo(end.x, end.y); ctx.stroke();
+
+  ctx.strokeStyle = "#ffcb57"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(start.x, start.y, 52, -Math.atan2(risePx,lenPx), 0); ctx.stroke();
+  ctx.fillStyle = "#ffcb57"; ctx.font = "18px Arial";
+  ctx.fillText((current.angDeg || 28).toFixed(0)+"°", start.x+45, start.y-14);
+
+  const t = Math.max(0, Math.min(1, progress));
+  const px = start.x + (end.x-start.x)*t;
+  const py = start.y + (end.y-start.y)*t;
+  const angleLine = -Math.atan2(risePx,lenPx);
+
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.rotate(angleLine);
+  ctx.fillStyle = moving ? "#5bc0eb" : "#9b5de5";
+  ctx.fillRect(-24,-20,48,40);
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.strokeRect(-24,-20,48,40);
+  ctx.restore();
+
+  const dir = velSign >= 0 ? 1 : -1;
+  drawArrow(ctx, px, py, 70*dir*Math.cos(angleLine), 70*dir*Math.sin(angleLine), "#35d07f", "v");
+  drawArrow(ctx, px, py, 0, 75, "#ff6b6b", "P");
+  drawArrow(ctx, px, py, 52*Math.sin(current.th||0.5), 52*Math.cos(current.th||0.5), "#ffcb57", "N");
+
+  ctx.fillStyle = "#eef4ff"; ctx.font = "20px Arial";
+  ctx.fillText("Hasiera", start.x-15, start.y+40);
+  ctx.fillText("Helburua", end.x-10, end.y-22);
+}
+
+function animateMotion(){
+  const c = current;
+  let maxReach = 1;
+  if(!c.reachesTop){
+    const resistPerM = c.m*g*Math.sin(c.th) + c.mu*c.m*g*Math.cos(c.th) - c.F;
+    const Ki = c.Ek0_initial;
+    maxReach = resistPerM > 0 ? Math.max(0, Math.min(1, Ki/(resistPerM*c.s))) : 1;
+  }
+  const duration = 2200;
+  const start = performance.now();
+  function frame(now){
+    const t = Math.min(1, (now-start)/duration);
+    const eased = 1 - Math.pow(1-t, 2);
+    const p = eased*maxReach;
+    const d = computeAtProgress(p);
+    const velSign = d.vNow > 0.01 ? 1 : -1;
+    drawScene(p, true, velSign);
+    updateDynamicPanels(p);
+    if(t<1) requestAnimationFrame(frame);
+    else {
+      drawScene(maxReach, false, 1);
+      updateDynamicPanels(maxReach);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function resetDefaults(){
+  const defaults = {m:4, ang:28, h:3.5, v0:6, mu:0.15, F:0};
+  for(const [k,v] of Object.entries(defaults)){
+    document.getElementById(k).value = v;
+    document.getElementById(k+"N").value = v;
+  }
+  runCalc(true);
+}
+
+runCalc(false);
+</script>
+</body>
+</html>
